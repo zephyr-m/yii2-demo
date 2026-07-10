@@ -33,9 +33,18 @@ $this->params['breadcrumbs'][] = $this->title;
             'name',
             'phone',
             'note:ntext',
-            'created_at',
-            'updated_at',
-            'deleted_at',
+            [
+                'attribute' => 'created_at',
+                'format' => 'datetime',
+            ],
+            [
+                'attribute' => 'updated_at',
+                'format' => 'datetime',
+            ],
+            [
+                'attribute' => 'deleted_at',
+                'format' => 'datetime',
+            ],
         ],
     ]) ?>
 

@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace common\models;
 
+use common\models\query\OrderQuery;
 use Yii;
-use yii\behaviors\TimestampBehavior;
 
 /**
  * This is the model class for table "order".
@@ -20,32 +22,25 @@ use yii\behaviors\TimestampBehavior;
  * @property Comment[] $comments
  * @property Lead $lead
  */
-class Order extends \yii\db\ActiveRecord
+class Order extends ParentActiveRecord
 {
-
-
     /**
      * {@inheritdoc}
      */
-    public function behaviors()
-    {
-        return [
-            TimestampBehavior::class,
-        ];
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public static function tableName()
+    public static function tableName(): string
     {
         return '{{%order}}';
     }
 
+    public static function find(): OrderQuery
+    {
+        return new OrderQuery(static::class);
+    }
+
     /**
      * {@inheritdoc}
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['client_id', 'lead_id', 'deleted_at'], 'default', 'value' => null],
@@ -60,7 +55,7 @@ class Order extends \yii\db\ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',

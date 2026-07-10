@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace common\models;
 
+use common\models\query\ClientUserQuery;
 use Yii;
-use yii\behaviors\TimestampBehavior;
 
 /**
  * This is the model class for table "client_user".
@@ -18,32 +20,25 @@ use yii\behaviors\TimestampBehavior;
  *
  * @property Client $client
  */
-class ClientUser extends \yii\db\ActiveRecord
+class ClientUser extends ParentActiveRecord
 {
-
-
     /**
      * {@inheritdoc}
      */
-    public function behaviors()
+    public static function tableName(): string
     {
-        return [
-            TimestampBehavior::class,
-        ];
+        return '{{%client_user}}';
+    }
+
+    public static function find(): ClientUserQuery
+    {
+        return new ClientUserQuery(static::class);
     }
 
     /**
      * {@inheritdoc}
      */
-    public static function tableName()
-    {
-        return 'client_user';
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['client_id', 'deleted_at'], 'default', 'value' => null],
@@ -58,7 +53,7 @@ class ClientUser extends \yii\db\ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',

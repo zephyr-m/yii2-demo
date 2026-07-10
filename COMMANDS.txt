@@ -257,3 +257,104 @@ sed -n '1,260p' scripts/smoke.sh && php -l scripts/smoke.sh
 composer smoke
 git status --short
 git diff -- composer.json scripts/smoke.sh | sed -n '1,260p'
+
+phone parent
+sed -n '1,220p' common/models/ParentActiveRecord.php && sed -n '1,160p' common/models/query/ParentActiveQuery.php && sed -n '1,180p' common/models/Client.php
+sed -n '1,140p' common/models/Lead.php && sed -n '1,140p' common/models/ClientLead.php && sed -n '1,140p' common/models/Order.php && sed -n '1,140p' common/models/Comment.php && sed -n '1,140p' common/models/ClientUser.php
+find common -maxdepth 4 -type f | sort | rg 'Validator|Normalizer|Phone|query'
+php -l common/components/PhoneNormalizer.php && php -l common/models/ParentActiveRecord.php && php -l common/models/query/ParentActiveQuery.php && php -l common/models/query/ClientQuery.php && php -l common/models/query/LeadQuery.php && php -l common/models/query/ClientLeadQuery.php && php -l common/models/query/OrderQuery.php && php -l common/models/query/CommentQuery.php && php -l common/models/query/ClientUserQuery.php && php -l common/models/Client.php && php -l common/models/Lead.php && php -l common/models/ClientLead.php && php -l common/models/Order.php && php -l common/models/Comment.php && php -l common/models/ClientUser.php
+composer smoke
+rg -n "class (Client|Lead|ClientLead|Order|Comment|ClientUser)|extends ParentActiveRecord|function find\\(\\)|TimestampBehavior|extends \\\\yii\\\\db\\\\ActiveRecord|tableName\\(\\)" common/models
+git status --short
+sed -n '1,240p' common/components/PhoneNormalizer.php && sed -n '1,100p' common/models/Lead.php && sed -n '1,100p' common/models/Order.php
+rg -n "extends ParentActiveRecord|function find\\(|TimestampBehavior|tableName\\(\\)" common/models common/models/query
+docker compose exec frontend php -r 'require "/app/vendor/autoload.php"; require "/app/common/components/PhoneNormalizer.php"; echo common\components\PhoneNormalizer::normalize("8 (707) 123-45-67")."\n"; echo common\components\PhoneNormalizer::normalize("7071234567")."\n"; echo common\components\PhoneNormalizer::normalize("+7 707 123 45 67")."\n";'
+
+lead crud
+ls -la backend/controllers backend/models backend/views/lead 2>/dev/null || true
+sed -n '1,180p' common/models/Lead.php && sed -n '1,220p' common/messages/ru-RU/app.php
+git status --short
+docker compose exec frontend php /app/yii gii/crud --modelClass='common\models\Lead' --searchModelClass='backend\models\LeadSearch' --controllerClass='backend\controllers\LeadController' --viewPath='@backend/views/lead' --enablePjax=1 --interactive=0
+sed -n '1,220p' backend/controllers/LeadController.php
+sed -n '1,220p' backend/models/LeadSearch.php
+sed -n '1,180p' backend/views/lead/_form.php && sed -n '1,180p' backend/views/lead/index.php && sed -n '1,120p' backend/views/lead/view.php
+php -l backend/controllers/LeadController.php && php -l backend/models/LeadSearch.php && php -l backend/views/lead/_form.php && php -l backend/views/lead/index.php && php -l backend/views/lead/create.php && php -l backend/views/lead/update.php && php -l backend/views/lead/view.php && php -l common/models/Lead.php && php -l common/messages/ru-RU/app.php
+docker compose exec backend curl -sS -I http://127.0.0.1/lead/index | head -n 10
+sed -n '1,180p' scripts/smoke.sh
+composer smoke
+git status --short
+find backend/views/lead -maxdepth 1 -type f -print | sort && sed -n '1,140p' backend/controllers/LeadController.php && sed -n '1,130p' backend/models/LeadSearch.php
+
+di
+sed -n '1,180p' common/config/main.php && sed -n '1,120p' common/components/PhoneNormalizer.php && sed -n '1,90p' common/models/Client.php
+sed -n '1,180p' scripts/smoke.sh
+find common -maxdepth 3 -type d -print | sort
+php -l common/components/PhoneNormalizerInterface.php && php -l common/components/PhoneNormalizer.php && php -l common/config/main.php && php -l common/models/Client.php && php -l scripts/smoke.sh
+sed -n '1,80p' common/components/PhoneNormalizerInterface.php && sed -n '1,80p' common/components/PhoneNormalizer.php && sed -n '1,40p' common/config/main.php && sed -n '1,70p' common/models/Client.php
+docker compose exec frontend php -r 'require "/app/vendor/autoload.php"; require "/app/vendor/yiisoft/yii2/Yii.php"; require "/app/common/config/bootstrap.php"; require "/app/console/config/bootstrap.php"; $config=yii\helpers\ArrayHelper::merge(require "/app/common/config/main.php", require "/app/common/config/main-local.php", require "/app/console/config/main.php", require "/app/console/config/main-local.php"); new yii\console\Application($config); $normalizer=Yii::$container->get(common\components\PhoneNormalizerInterface::class); echo get_class($normalizer)."\n"; echo $normalizer->normalize("8 701 222-33-44")."\n";'
+composer smoke
+git status --short
+rg -n "PhoneNormalizerInterface|PhoneNormalizer|container|Yii::\\$container" common scripts/smoke.sh
+
+crm service
+sed -n '1,120p' common/config/__autocomplete.php
+sed -n '1,120p' common/config/main.php && sed -n '1,90p' common/models/Client.php && sed -n '1,80p' common/components/PhoneNormalizer.php
+find common -maxdepth 3 -type d -print | sort
+composer smoke
+git status --short
+sed -n '1,120p' common/services/crm/CrmService.php && sed -n '1,55p' common/config/main.php && sed -n '50,70p' common/models/Client.php && sed -n '1,90p' scripts/smoke.sh
+
+lead fixtures
+php -l common/fixtures/LeadFixture.php && php -l common/fixtures/data/lead.php && php -l scripts/smoke.sh
+sed -n '1,120p' common/fixtures/LeadFixture.php && sed -n '1,160p' common/fixtures/data/lead.php
+docker compose exec frontend php /app/yii fixture/load Lead --interactive=0
+composer smoke
+docker compose exec mysql mysql --default-character-set=utf8 -uyii2advanced -psecret yii2advanced -e 'select id, manager_id, deleted_at from lead order by id;'
+git status --short
+docker compose exec mysql mysql --default-character-set=utf8 -uyii2advanced -psecret yii2advanced -e 'select id, manager_id, deleted_at from `lead` order by id;'
+
+action buttons
+sed -n '1,180p' backend/views/client/index.php
+sed -n '1,180p' backend/views/lead/index.php
+php -l backend/views/client/index.php && php -l backend/views/lead/index.php && php -l common/messages/ru-RU/app.php
+php -l backend/widgets/GridActionColumn.php && php -l backend/views/client/index.php && php -l backend/views/lead/index.php
+
+readable time
+sed -n '1,170p' backend/views/client/index.php && sed -n '1,150p' backend/views/client/view.php
+sed -n '1,170p' backend/views/lead/index.php && sed -n '1,150p' backend/views/lead/view.php
+php -l backend/views/client/index.php && php -l backend/views/client/view.php && php -l backend/views/lead/index.php && php -l backend/views/lead/view.php
+
+formatter
+php -l common/config/main.php && php -l backend/views/client/index.php && php -l backend/views/client/view.php && php -l backend/views/lead/index.php && php -l backend/views/lead/view.php
+
+lead status
+date +%y%m%d_%H%M%S
+sed -n '1,180p' common/models/Lead.php && sed -n '1,140p' backend/models/LeadSearch.php && sed -n '1,140p' backend/views/lead/_form.php && sed -n '1,140p' backend/views/lead/index.php && sed -n '1,140p' backend/views/lead/view.php
+sed -n '1,120p' common/fixtures/data/lead.php && sed -n '1,220p' common/messages/ru-RU/app.php
+php -l console/migrations/m260710_180618_add_status_to_lead_table.php && php -l common/models/Lead.php && php -l backend/models/LeadSearch.php && php -l backend/views/lead/_form.php && php -l backend/views/lead/index.php && php -l backend/views/lead/view.php && php -l common/fixtures/data/lead.php && php -l common/messages/ru-RU/app.php
+docker compose exec frontend php /app/yii migrate --interactive=0
+docker compose exec frontend php /app/yii fixture/load Lead --interactive=0
+composer smoke
+docker compose exec mysql mysql --default-character-set=utf8 -uyii2advanced -psecret yii2advanced -e 'select status, count(*) as cnt from `lead` group by status order by status;'
+git status --short
+
+lead manager
+sed -n '1,150p' backend/views/lead/index.php && sed -n '1,130p' backend/views/lead/view.php && sed -n '1,120p' backend/views/lead/_form.php
+sed -n '1,140p' backend/models/LeadSearch.php && sed -n '1,130p' common/models/Lead.php
+php -l common/models/Lead.php && php -l backend/views/lead/index.php && php -l backend/views/lead/view.php && php -l backend/views/lead/_form.php && php -l common/messages/ru-RU/app.php
+docker compose exec frontend php -r 'require "/app/vendor/autoload.php"; require "/app/vendor/yiisoft/yii2/Yii.php"; require "/app/common/config/bootstrap.php"; require "/app/console/config/bootstrap.php"; $config=yii\helpers\ArrayHelper::merge(require "/app/common/config/main.php", require "/app/common/config/main-local.php", require "/app/console/config/main.php", require "/app/console/config/main-local.php"); new yii\console\Application($config); $lead=common\models\Lead::find()->active()->one(); echo $lead ? $lead->getManagerName()."\n" : "no-lead\n";'
+
+lead row colors
+php -l backend/views/lead/index.php
+docker compose exec backend curl -sS -L http://127.0.0.1/lead/index | grep -Eo 'table-warning|table-success' | sort | uniq -c
+
+final push
+git status --short
+git log --oneline -5
+composer smoke
+git add .
+git status --short
+git commit -m "Доработать лиды и CRM-сервисы"
+git push
+git status --short
+git log --oneline -5

@@ -1,9 +1,7 @@
 <?php
 
-use common\models\Client;
+use backend\widgets\GridActionColumn;
 use yii\helpers\Html;
-use yii\helpers\Url;
-use yii\grid\ActionColumn;
 use yii\grid\GridView;
 use yii\widgets\Pjax;
 /** @var yii\web\View $this */
@@ -34,14 +32,12 @@ $this->params['breadcrumbs'][] = $this->title;
             'name',
             'phone',
             'note:ntext',
-            'created_at',
-            'updated_at',
-            'deleted_at',
             [
-                'class' => ActionColumn::className(),
-                'urlCreator' => function ($action, Client $model, $key, $index, $column) {
-                    return Url::toRoute([$action, 'id' => $model->id]);
-                 }
+                'attribute' => 'created_at',
+                'format' => 'datetime',
+            ],
+            [
+                'class' => GridActionColumn::class,
             ],
         ],
     ]); ?>

@@ -21,6 +21,7 @@ class Yii
 
 /**
  * @property yii\rbac\DbManager $authManager
+ * @property \common\services\crm\CrmService $crm
  * @property \yii\web\User|__WebUser $user
  */
 class __Application

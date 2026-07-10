@@ -54,6 +54,13 @@ class Client extends ParentActiveRecord
         ];
     }
 
+    public function beforeValidate(): bool
+    {
+        $this->phone = Yii::$app->crm->phones->normalize((string) $this->phone);
+
+        return parent::beforeValidate();
+    }
+
     /**
      * {@inheritdoc}
      */
@@ -68,14 +75,6 @@ class Client extends ParentActiveRecord
             'updated_at' => Yii::t('app', 'Updated At'),
             'deleted_at' => Yii::t('app', 'Deleted At'),
         ];
-    }
-
-    public static function findActive(int $id): self|null
-    {
-        return self::find()
-            ->active()
-            ->andWhere([self::tableName() . '.id' => $id])
-            ->one();
     }
 
     /**

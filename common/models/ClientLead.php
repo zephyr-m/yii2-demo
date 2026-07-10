@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace common\models;
 
+use common\models\query\ClientLeadQuery;
 use Yii;
-use yii\behaviors\TimestampBehavior;
 
 /**
  * This is the model class for table "client_lead".
@@ -18,32 +20,25 @@ use yii\behaviors\TimestampBehavior;
  * @property Client $client
  * @property Lead $lead
  */
-class ClientLead extends \yii\db\ActiveRecord
+class ClientLead extends ParentActiveRecord
 {
-
-
     /**
      * {@inheritdoc}
      */
-    public function behaviors()
+    public static function tableName(): string
     {
-        return [
-            TimestampBehavior::class,
-        ];
+        return '{{%client_lead}}';
+    }
+
+    public static function find(): ClientLeadQuery
+    {
+        return new ClientLeadQuery(static::class);
     }
 
     /**
      * {@inheritdoc}
      */
-    public static function tableName()
-    {
-        return 'client_lead';
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['deleted_at'], 'default', 'value' => null],
@@ -58,7 +53,7 @@ class ClientLead extends \yii\db\ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',

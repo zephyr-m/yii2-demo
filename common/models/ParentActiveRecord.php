@@ -22,4 +22,12 @@ abstract class ParentActiveRecord extends ActiveRecord
 
         return $this->save(false, ['deleted_at', 'updated_at']);
     }
+
+    public static function findActive(int $id): static|null
+    {
+        return static::find()
+            ->active()
+            ->andWhere([static::tableName() . '.id' => $id])
+            ->one();
+    }
 }

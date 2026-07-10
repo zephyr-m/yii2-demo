@@ -1,15 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace common\models;
 
+use common\models\query\LeadQuery;
 use Yii;
-use yii\behaviors\TimestampBehavior;
 
 /**
  * This is the model class for table "lead".
  *
  * @property int $id
  * @property int|null $manager_id
+ * @property int $status
  * @property int $created_at
  * @property int $updated_at
  * @property int|null $deleted_at
@@ -20,51 +23,80 @@ use yii\behaviors\TimestampBehavior;
  * @property User $manager
  * @property Order $order
  */
-class Lead extends \yii\db\ActiveRecord
+class Lead extends ParentActiveRecord
 {
-
+    public const STATUS_NEW = 0;
+    public const STATUS_IN_WORK = 1;
+    public const STATUS_DONE = 2;
+    public const STATUS_CANCELLED = 3;
 
     /**
      * {@inheritdoc}
      */
-    public function behaviors()
+    public static function tableName(): string
     {
-        return [
-            TimestampBehavior::class,
-        ];
+        return '{{%lead}}';
+    }
+
+    public static function find(): LeadQuery
+    {
+        return new LeadQuery(static::class);
     }
 
     /**
      * {@inheritdoc}
      */
-    public static function tableName()
-    {
-        return 'lead';
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['manager_id', 'deleted_at'], 'default', 'value' => null],
-            [['manager_id', 'created_at', 'updated_at', 'deleted_at'], 'integer'],
+            [['status'], 'default', 'value' => self::STATUS_NEW],
+            [['manager_id', 'status', 'created_at', 'updated_at', 'deleted_at'], 'integer'],
+            ['status', 'in', 'range' => array_keys(self::statusLabels())],
             [['manager_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['manager_id' => 'id']],
         ];
     }
 
+    public static function statusLabels(): array
+    {
+        return [
+            self::STATUS_NEW => Yii::t('app', 'New'),
+            self::STATUS_IN_WORK => Yii::t('app', 'In work'),
+            self::STATUS_DONE => Yii::t('app', 'Done'),
+            self::STATUS_CANCELLED => Yii::t('app', 'Cancelled'),
+        ];
+    }
+
+    public function getStatusLabel(): string
+    {
+        return self::statusLabels()[$this->status] ?? (string) $this->status;
+    }
+
+    public static function managerLabels(): array
+    {
+        return User::find()
+            ->select('username')
+            ->indexBy('id')
+            ->column();
+    }
+
+    public function getManagerName(): string
+    {
+        return $this->manager?->username ?? Yii::t('app', 'Not assigned');
+    }
+
     /**
      * {@inheritdoc}
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
-            'id' => 'ID',
-            'manager_id' => 'Manager ID',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
-            'deleted_at' => 'Deleted At',
+            'id' => Yii::t('app', 'ID'),
+            'manager_id' => Yii::t('app', 'Manager'),
+            'status' => Yii::t('app', 'Status'),
+            'created_at' => Yii::t('app', 'Created At'),
+            'updated_at' => Yii::t('app', 'Updated At'),
+            'deleted_at' => Yii::t('app', 'Deleted At'),
         ];
     }
 

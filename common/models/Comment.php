@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace common\models;
 
+use common\models\query\CommentQuery;
 use Yii;
-use yii\behaviors\TimestampBehavior;
 
 /**
  * This is the model class for table "comment".
@@ -19,32 +21,25 @@ use yii\behaviors\TimestampBehavior;
  * @property Lead $lead
  * @property Order $order
  */
-class Comment extends \yii\db\ActiveRecord
+class Comment extends ParentActiveRecord
 {
-
-
     /**
      * {@inheritdoc}
      */
-    public function behaviors()
+    public static function tableName(): string
     {
-        return [
-            TimestampBehavior::class,
-        ];
+        return '{{%comment}}';
+    }
+
+    public static function find(): CommentQuery
+    {
+        return new CommentQuery(static::class);
     }
 
     /**
      * {@inheritdoc}
      */
-    public static function tableName()
-    {
-        return 'comment';
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['lead_id', 'order_id', 'deleted_at'], 'default', 'value' => null],
@@ -59,7 +54,7 @@ class Comment extends \yii\db\ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',
