@@ -10,29 +10,45 @@ use yii\helpers\Html;
 
 $items = [
     [
-        'label' => 'Home',
+        'label' => 'Главная',
         'url' => ['/site/index'],
     ],
     [
-        'label' => 'About',
+        'label' => 'О проекте',
         'url' => ['/site/about'],
     ],
     [
-        'label' => 'Contact',
-        'url' => ['/site/contact'],
+        'label' => 'Клиенты',
+        'url' => ['/client/index'],
     ],
     [
-        'label' => 'Signup',
+        'label' => 'Лиды',
+        'url' => ['/lead/index'],
+    ],
+    [
+        'label' => 'Заказы',
+        'url' => ['/order/index'],
+    ],
+    [
+        'label' => 'Комментарии',
+        'url' => ['/comment/index'],
+    ],
+    [
+        'label' => 'Аккаунты клиентов',
+        'url' => ['/client-user/index'],
+    ],
+    [
+        'label' => 'Регистрация',
         'url' => ['/site/signup'],
         'visible' => Yii::$app->user->isGuest,
     ],
     [
-        'label' => 'Login',
+        'label' => 'Вход',
         'url' => ['/site/login'],
         'visible' => Yii::$app->user->isGuest,
     ],
     [
-        'label' => 'Logout (' . Html::encode(Yii::$app->user->identity?->username) . ')',
+        'label' => 'Выход (' . Html::encode(Yii::$app->user->identity?->username) . ')',
         'url' => ['/site/logout'],
         'linkOptions' => [
             'data-method' => 'post',

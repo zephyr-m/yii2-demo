@@ -111,3 +111,54 @@ git --git-dir=/tmp/yii2-demo.git commit --amend --no-edit
 git --git-dir=/tmp/yii2-demo.git branch -M main
 git --git-dir=/tmp/yii2-demo.git remote add origin git@github.com:zephyr-m/yii2-demo.git
 git --git-dir=/tmp/yii2-demo.git push -u origin main
+
+urls
+sed -n '1,220p' frontend/config/main.php
+sed -n '1,220p' backend/config/main.php
+sed -n '1,180p' frontend/views/layouts/_header.php
+sed -n '1,180p' backend/views/layouts/_header.php
+sed -n '1,220p' COMMANDS.txt
+curl -sS -I http://127.0.0.1:20080/site/about | head -n 5
+curl -sS -L http://127.0.0.1:20080/ | rg -o 'href="[^"]+"[^>]*>[^<]+'
+curl -sS -L http://127.0.0.1:21080/ | rg -o 'href="[^"]+"[^>]*>[^<]+'
+git status --short
+docker compose ps
+docker compose exec frontend curl -sS -I http://127.0.0.1/site/about | head -n 5
+docker compose exec frontend curl -sS -L http://127.0.0.1/ | grep -Eo 'href="[^"]+"[^>]*>[^<]+'
+docker compose exec backend curl -sS -L http://127.0.0.1/ | grep -Eo 'href="[^"]+"[^>]*>[^<]+'
+docker compose up -d --force-recreate frontend backend
+docker compose exec frontend curl -sS -I http://127.0.0.1/site/about | head -n 5
+docker compose exec frontend curl -sS -L http://127.0.0.1/ | grep -Eo 'href="[^"]+"[^>]*>[^<]+'
+docker compose exec backend curl -sS -L http://127.0.0.1/ | grep -Eo 'href="[^"]+"[^>]*>[^<]+'
+docker compose exec frontend curl -sS -I http://127.0.0.1/site/about | head -n 5
+docker compose exec frontend curl -sS -I http://127.0.0.1/client/index | head -n 5
+docker compose exec backend curl -sS -I http://127.0.0.1/site/login | head -n 5
+git status --short
+
+menu ru
+docker compose exec frontend curl -sS -L http://127.0.0.1/ | grep -Eo 'href="[^"]+"[^>]*>[^<]+'
+docker compose exec backend curl -sS -L http://127.0.0.1/site/login | grep -Eo 'href="[^"]+"[^>]*>[^<]+'
+git status --short
+
+gii client
+docker compose exec frontend php /app/yii help gii/model
+sed -n '1,220p' console/config/main.php
+ls -la common/models backend/models frontend/models
+docker compose exec frontend php /app/yii gii/model --tableName=client --modelClass=Client --ns='common\models' --generateRelations=all --interactive=0
+sed -n '1,260p' common/models/Client.php
+php -l common/models/Client.php
+git status --short
+
+gii models
+docker compose exec frontend php /app/yii gii/model --tableName=lead --modelClass=Lead --ns='common\models' --generateRelations=all --interactive=0 && docker compose exec frontend php /app/yii gii/model --tableName=client_lead --modelClass=ClientLead --ns='common\models' --generateRelations=all --interactive=0 && docker compose exec frontend php /app/yii gii/model --tableName=order --modelClass=Order --ns='common\models' --generateRelations=all --interactive=0 && docker compose exec frontend php /app/yii gii/model --tableName=comment --modelClass=Comment --ns='common\models' --generateRelations=all --interactive=0 && docker compose exec frontend php /app/yii gii/model --tableName=client_user --modelClass=ClientUser --ns='common\models' --generateRelations=all --interactive=0
+php -l common/models/Lead.php && php -l common/models/ClientLead.php && php -l common/models/Order.php && php -l common/models/Comment.php && php -l common/models/ClientUser.php
+rg -n "class |tableName|function get|return 'order'|return 'client_|return 'lead'|return 'comment'" common/models/Client.php common/models/Lead.php common/models/ClientLead.php common/models/Order.php common/models/Comment.php common/models/ClientUser.php
+sed -n '1,240p' common/models/Order.php
+git status --short
+
+order table
+php -l common/models/Order.php
+git status --short
+git diff -- common/models/Order.php
+git add backend/config/main.php backend/views/layouts/_header.php backend/web/.htaccess common/models/Client.php common/models/ClientLead.php common/models/ClientUser.php common/models/Comment.php common/models/Lead.php common/models/Order.php frontend/config/main.php frontend/views/layouts/_header.php frontend/web/.htaccess COMMANDS.txt
+git commit -m "Добавить модели CRM и красивые URL"
