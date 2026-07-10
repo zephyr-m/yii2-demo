@@ -1,0 +1,113 @@
+обзор
+pwd && rg --files -g 'docker-compose*.yml' -g 'compose*.yml' -g 'Dockerfile*' -g '.env*' -g 'README*' -g 'Vagrantfile'
+docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Ports}}\t{{.Status}}'
+docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Ports}}\t{{.Status}}'
+sed -n '1,240p' docker-compose.yml
+sed -n '1,240p' README.md
+
+apache
+sed -n '1,220p' frontend/Dockerfile
+sed -n '1,220p' backend/Dockerfile
+rg -n "DocumentRoot|/app|frontend/web|backend/web|Alias|VirtualHost|APACHE" -S .
+docker compose exec frontend sed -n '1,220p' /etc/apache2/sites-available/000-default.conf
+docker compose exec backend sed -n '1,220p' /etc/apache2/sites-available/000-default.conf
+find frontend/web backend/web -maxdepth 1 -type f -o -type d
+curl -sS -D - http://127.0.0.1:20080/ -o /tmp/yii_front.html
+curl -sS -D - http://127.0.0.1:21080/ -o /tmp/yii_back.html
+
+init
+find environments -maxdepth 4 -type f | sort | sed -n '1,220p'
+ls -la frontend/web backend/web common/config frontend/config backend/config console/config
+docker compose exec frontend php /app/init --env=Development --overwrite=All
+sed -n '1,160p' common/config/main-local.php
+ls -la frontend/web/index.php backend/web/index.php yii common/config/main-local.php
+docker compose exec frontend sed -i -e s/mysql:host=localhost/mysql:host=mysql/ -e s/'username'\ =>\ 'root'/'username'\ =>\ 'yii2advanced'/ -e s/'password'\ =>\ ''/'password'\ =>\ 'secret'/ /app/common/config/main-local.php
+docker compose exec frontend php -r '$p="/app/common/config/main-local.php"; $s=file_get_contents($p); $s=str_replace(["mysql:host=localhost;dbname=yii2advanced", "\x27username\x27 => \x27root\x27", "\x27password\x27 => \x27\x27"], ["mysql:host=mysql;dbname=yii2advanced", "\x27username\x27 => \x27yii2advanced\x27", "\x27password\x27 => \x27secret\x27"], $s); file_put_contents($p, $s);'
+sed -n '28,48p' common/config/main-local.php
+test -f vendor/autoload.php && echo vendor-ok || echo vendor-missing
+docker compose exec frontend php /app/yii migrate --interactive=0
+curl -sS -L http://127.0.0.1:20080/ | head -n 20
+curl -sS -L http://127.0.0.1:21080/ | head -n 20
+
+compose
+rg --files -g 'composer.json' -g 'composer.lock' -g 'init' -g 'yii' -g '.gitignore' -g 'docker-compose.yml' -g '*/Dockerfile'
+sed -n '1,220p' composer.json
+git status --short
+sed -n '1,220p' .gitignore
+find . -maxdepth 2 -type d -name docker -o -name scripts
+docker compose version
+chmod +x docker/init.sh
+docker compose config
+docker compose up -d --build
+docker compose ps
+docker compose logs --no-color app-init
+curl -sS -L http://127.0.0.1:20080/ | head -n 8
+curl -sS -L http://127.0.0.1:21080/ | head -n 8
+docker compose config --quiet
+docker compose run --rm app-init
+
+login
+rg -n "insert|user|username|password_hash|admin|demo|fixture" console common backend frontend -S
+sed -n '1,220p' console/migrations/m130524_201442_init.php
+
+admin
+sed -n '1,260p' common/models/User.php
+sed -n '1,220p' docker/init.sh
+docker compose run --rm app-init
+sed -n '1,260p' docker/init.sh
+docker compose run --rm app-init
+sed -n '1,320p' docker/init.sh
+docker compose exec frontend php -r 'require "/app/vendor/autoload.php"; require "/app/vendor/yiisoft/yii2/Yii.php"; require "/app/common/config/bootstrap.php"; require "/app/console/config/bootstrap.php"; $config=yii\helpers\ArrayHelper::merge(require "/app/common/config/main.php", require "/app/common/config/main-local.php", require "/app/console/config/main.php", require "/app/console/config/main-local.php"); new yii\console\Application($config); $u=common\models\User::findOne(["username"=>"admin"]); echo ($u && $u->validatePassword("admin") && (int)$u->status === common\models\User::STATUS_ACTIVE) ? "admin-ok\n" : "admin-fail\n";'
+docker compose exec mysql mysql -uyii2advanced -psecret yii2advanced -e 'select username,email,status from user;'
+
+crm migration
+ls -la console/migrations
+sed -n '1,220p' console/migrations/m190124_110200_add_verification_token_column_to_user_table.php
+date +%y%m%d_%H%M%S
+php -l console/migrations/m260710_044220_create_crm_tables.php
+docker compose exec frontend php /app/yii migrate --interactive=0
+docker compose exec mysql mysql -uyii2advanced -psecret yii2advanced -e 'show tables; show create table client\G; show create table `order`\G; show create table client_user\G;'
+sed -n '1,260p' console/migrations/m260710_044220_create_crm_tables.php
+
+split fk
+date +%y%m%d_%H%M%S
+sed -n '1,240p' console/migrations/m260710_044220_create_crm_tables.php
+sed -n '1,260p' COMMANDS.txt
+docker compose exec frontend php /app/yii migrate/down 1 --interactive=0
+php -l console/migrations/m260710_045251_create_client_table.php && php -l console/migrations/m260710_045252_create_lead_table.php && php -l console/migrations/m260710_045253_create_client_lead_table.php && php -l console/migrations/m260710_045254_create_order_table.php && php -l console/migrations/m260710_045255_create_comment_table.php && php -l console/migrations/m260710_045256_create_client_user_table.php
+docker compose exec frontend php /app/yii migrate --interactive=0
+docker compose exec mysql mysql -uyii2advanced -psecret yii2advanced -e 'select table_name, constraint_name, referenced_table_name from information_schema.referential_constraints where constraint_schema = database() order by table_name, constraint_name;'
+ls -1 console/migrations
+
+push
+git rev-parse --show-toplevel
+git -C /home/zephyr/dev/work/yii2-demo status --short
+git -C /home/zephyr/dev/work/yii2-demo remote -v
+find .. -maxdepth 3 -name .git -type d -print
+ls -la
+find . -maxdepth 2 -type f | sort | sed -n '1,220p'
+ls -la .git
+find .git -maxdepth 2 -type f -o -type d
+git status --short
+rmdir .git
+ls -la .git || true
+git init
+git --git-dir=/tmp/yii2-demo.git --work-tree=/home/zephyr/dev/work/yii2-demo/yii-application init
+git --git-dir=/tmp/yii2-demo.git --work-tree=/home/zephyr/dev/work/yii2-demo/yii-application status --short
+git --git-dir=/tmp/yii2-demo.git --work-tree=/home/zephyr/dev/work/yii2-demo/yii-application config user.name
+git --git-dir=/tmp/yii2-demo.git --work-tree=/home/zephyr/dev/work/yii2-demo/yii-application config user.email
+git --git-dir=/tmp/yii2-demo.git --work-tree=/home/zephyr/dev/work/yii2-demo/yii-application add .
+git --git-dir=/tmp/yii2-demo.git --work-tree=/home/zephyr/dev/work/yii2-demo/yii-application status --short
+git --git-dir=/tmp/yii2-demo.git config core.worktree /home/zephyr/dev/work/yii2-demo/yii-application
+git --git-dir=/tmp/yii2-demo.git config core.bare false
+git --git-dir=/tmp/yii2-demo.git add .
+git --git-dir=/tmp/yii2-demo.git status --short
+rm /tmp/yii2-demo.git/index.lock
+git --git-dir=/tmp/yii2-demo.git add .
+git --git-dir=/tmp/yii2-demo.git status --short
+git --git-dir=/tmp/yii2-demo.git commit -m "Добавить Docker-запуск и CRM-миграции"
+git --git-dir=/tmp/yii2-demo.git add COMMANDS.txt
+git --git-dir=/tmp/yii2-demo.git commit --amend --no-edit
+git --git-dir=/tmp/yii2-demo.git branch -M main
+git --git-dir=/tmp/yii2-demo.git remote add origin git@github.com:zephyr-m/yii2-demo.git
+git --git-dir=/tmp/yii2-demo.git push -u origin main
