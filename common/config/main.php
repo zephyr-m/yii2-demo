@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    'language' => 'ru-RU',
+    'sourceLanguage' => 'en-US',
     'bootstrap' => [
         \common\bootstrap\MailerBootstrap::class,
     ],
@@ -14,6 +16,14 @@ return [
     'components' => [
         'cache' => [
             'class' => \yii\caching\FileCache::class,
+        ],
+        'i18n' => [
+            'translations' => [
+                'app*' => [
+                    'class' => \yii\i18n\PhpMessageSource::class,
+                    'basePath' => '@common/messages',
+                ],
+            ],
         ],
     ],
 ];

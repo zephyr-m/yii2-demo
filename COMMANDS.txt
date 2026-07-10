@@ -162,3 +162,98 @@ git status --short
 git diff -- common/models/Order.php
 git add backend/config/main.php backend/views/layouts/_header.php backend/web/.htaccess common/models/Client.php common/models/ClientLead.php common/models/ClientUser.php common/models/Comment.php common/models/Lead.php common/models/Order.php frontend/config/main.php frontend/views/layouts/_header.php frontend/web/.htaccess COMMANDS.txt
 git commit -m "Добавить модели CRM и красивые URL"
+
+gii client crud
+docker compose exec frontend php /app/yii help gii/crud
+ls -la backend/controllers backend/models backend/views
+git status --short
+docker compose exec frontend php /app/yii gii/crud --modelClass='common\models\Client' --searchModelClass='backend\models\ClientSearch' --controllerClass='backend\controllers\ClientController' --viewPath='@backend/views/client' --enablePjax=1 --interactive=0
+php -l backend/controllers/ClientController.php && php -l backend/models/ClientSearch.php && php -l backend/views/client/_form.php && php -l backend/views/client/index.php && php -l backend/views/client/view.php
+sed -n '1,260p' backend/controllers/ClientController.php
+sed -n '1,240p' backend/models/ClientSearch.php
+docker compose exec backend curl -sS -I http://127.0.0.1/client/index | head -n 8
+find backend/views/client -maxdepth 1 -type f -print | sort
+sed -n '1,220p' backend/views/client/index.php
+sed -n '1,180p' backend/views/client/_form.php
+git status --short
+
+client 404
+docker compose ps
+docker compose exec frontend curl -sS -I http://127.0.0.1/client/index | head -n 8
+docker compose exec backend curl -sS -I http://127.0.0.1/client/index | head -n 8
+ls -la backend/controllers/ClientController.php backend/views/client/index.php frontend/controllers/ClientController.php frontend/views/client/index.php 2>/dev/null || true
+docker compose exec frontend curl -sS -L http://127.0.0.1/ | grep -Eo 'href="[^"]+"[^>]*>[^<]+'
+docker compose exec backend curl -sS -L http://127.0.0.1/site/index | grep -Eo 'href="[^"]+"[^>]*>[^<]+'
+git status --short
+
+timestamps
+rg -n "function rules|created_at.*required|updated_at.*required|function behaviors|use yii\\behaviors\\TimestampBehavior" common/models backend/controllers/ClientController.php backend/views/client/_form.php
+sed -n '1,160p' common/models/Client.php
+sed -n '1,150p' common/models/ClientLead.php && sed -n '1,150p' common/models/Lead.php
+php -l common/models/Client.php && php -l common/models/Lead.php && php -l common/models/ClientLead.php && php -l common/models/Order.php && php -l common/models/Comment.php && php -l common/models/ClientUser.php && php -l backend/controllers/ClientController.php && php -l backend/models/ClientSearch.php && php -l backend/views/client/_form.php
+rg -n "TimestampBehavior|created_at.*required|updated_at.*required|deleted_at = time|andWhere\\(\\['deleted_at'" common/models backend/controllers/ClientController.php backend/models/ClientSearch.php backend/views/client/_form.php
+docker compose exec frontend php -r 'require "/app/vendor/autoload.php"; require "/app/vendor/yiisoft/yii2/Yii.php"; require "/app/common/config/bootstrap.php"; require "/app/console/config/bootstrap.php"; $config=yii\helpers\ArrayHelper::merge(require "/app/common/config/main.php", require "/app/common/config/main-local.php", require "/app/console/config/main.php", require "/app/console/config/main-local.php"); new yii\console\Application($config); $tx=Yii::$app->db->beginTransaction(); $m=new common\models\Client(); $m->name="Test Client"; $m->phone="+70000000000"; $ok=$m->save(); echo $ok && $m->created_at && $m->updated_at ? "timestamp-ok\n" : "timestamp-fail\n"; $tx->rollBack();'
+git status --short
+sed -n '1,90p' common/models/Client.php && sed -n '100,125p' backend/controllers/ClientController.php && sed -n '35,55p' backend/models/ClientSearch.php && sed -n '1,80p' backend/views/client/_form.php
+
+client fixtures
+find common console backend frontend -path '*fixtures*' -o -path '*data*' | sort | sed -n '1,220p'
+sed -n '1,120p' common/fixtures/UserFixture.php && sed -n '1,140p' common/tests/Support/data/user.php
+php -r 'require "vendor/autoload.php"; echo class_exists("Faker\\Factory") ? "faker-ok\n" : "faker-missing\n";'
+php -l common/fixtures/ClientFixture.php && php -l common/fixtures/data/client.php
+docker compose exec frontend php /app/yii help fixture/load
+docker compose exec frontend php /app/yii fixture/load Client --interactive=0
+sed -n '1,180p' common/fixtures/data/client.php && sed -n '1,120p' common/fixtures/ClientFixture.php
+docker compose exec mysql mysql -uyii2advanced -psecret yii2advanced -e 'select id, name, phone, deleted_at from client order by id;'
+docker compose exec backend curl -sS -I http://127.0.0.1/client/index | head -n 8
+git status --short
+docker compose exec frontend php -r 'require "/app/vendor/autoload.php"; require "/app/vendor/yiisoft/yii2/Yii.php"; require "/app/common/config/bootstrap.php"; require "/app/console/config/bootstrap.php"; $config=yii\helpers\ArrayHelper::merge(require "/app/common/config/main.php", require "/app/common/config/main-local.php", require "/app/console/config/main.php", require "/app/console/config/main-local.php"); new yii\console\Application($config); foreach (common\models\Client::find()->orderBy(["id"=>SORT_ASC])->all() as $c) { echo $c->id.": ".$c->name." | ".$c->phone."\n"; }'
+docker compose exec mysql mysql --default-character-set=utf8 -uyii2advanced -psecret yii2advanced -e 'select id, name, phone, deleted_at from client order by id;'
+
+i18n
+sed -n '1,220p' common/config/main.php
+sed -n '1,140p' frontend/config/main.php && sed -n '1,140p' backend/config/main.php
+find . -maxdepth 3 -type d -name messages -o -path './*/messages/*'
+php -l common/config/main.php && php -l common/messages/ru-RU/app.php && php -l common/models/Client.php && php -l backend/views/client/index.php && php -l backend/views/client/create.php && php -l backend/views/client/update.php && php -l backend/views/client/view.php && php -l backend/views/client/_form.php
+docker compose exec backend php -r 'require "/app/vendor/autoload.php"; require "/app/vendor/yiisoft/yii2/Yii.php"; require "/app/common/config/bootstrap.php"; require "/app/backend/config/bootstrap.php"; $config=yii\helpers\ArrayHelper::merge(require "/app/common/config/main.php", require "/app/common/config/main-local.php", require "/app/backend/config/main.php", require "/app/backend/config/main-local.php"); new yii\web\Application($config); echo Yii::$app->language."\n"; echo Yii::t("app", "Clients")."\n";'
+docker compose exec backend curl -sS -L http://127.0.0.1/client/index | grep -Eo '<h1>[^<]+|Добавить клиента|Имя|Телефон|Заметка|Создан' | head -n 20
+rg -n "use Yii;|Yii::t" backend/views/client common/models/Client.php common/config/main.php common/messages/ru-RU/app.php
+php -l common/config/main.php && php -l common/messages/ru-RU/app.php && php -l common/models/Client.php && php -l backend/views/client/index.php && php -l backend/views/client/create.php && php -l backend/views/client/update.php && php -l backend/views/client/view.php && php -l backend/views/client/_form.php
+docker compose exec backend curl -sS -L http://127.0.0.1/client/index | grep -Eo '<h1>[^<]+|Добавить клиента|Имя|Телефон|Заметка|Создан' | head -n 20
+git status --short
+
+client model
+sed -n '1,260p' common/models/Client.php
+sed -n '1,260p' common/models/User.php
+sed -n '1,220p' backend/models/ClientSearch.php && sed -n '1,180p' backend/controllers/ClientController.php
+php -l common/models/query/ClientQuery.php && php -l common/models/Client.php && php -l backend/models/ClientSearch.php && php -l backend/controllers/ClientController.php
+sed -n '1,240p' common/models/Client.php && sed -n '1,120p' common/models/query/ClientQuery.php
+sed -n '1,160p' backend/models/ClientSearch.php && sed -n '1,180p' backend/controllers/ClientController.php
+docker compose exec frontend php -r 'require "/app/vendor/autoload.php"; require "/app/vendor/yiisoft/yii2/Yii.php"; require "/app/common/config/bootstrap.php"; require "/app/console/config/bootstrap.php"; $config=yii\helpers\ArrayHelper::merge(require "/app/common/config/main.php", require "/app/common/config/main-local.php", require "/app/console/config/main.php", require "/app/console/config/main-local.php"); new yii\console\Application($config); $tx=Yii::$app->db->beginTransaction(); $m=new common\models\Client(); $m->name=" Scope Test "; $m->phone="+70000000001"; $m->save(); $id=$m->id; $activeBefore=common\models\Client::findActive($id) !== null; $m->softDelete(); $activeAfter=common\models\Client::findActive($id) === null; echo $activeBefore && $activeAfter && $m->name === "Scope Test" ? "client-model-ok\n" : "client-model-fail\n"; $tx->rollBack();'
+git status --short
+docker compose exec backend curl -sS -L http://127.0.0.1/client/index | grep -Eo '<h1>[^<]+|Добавить клиента|Имя|Телефон|Заметка|Создан' | head -n 20
+
+parent ar
+php -l common/models/ParentActiveRecord.php && php -l common/models/query/ParentActiveQuery.php && php -l common/models/query/ClientQuery.php && php -l common/models/Client.php && php -l backend/models/ClientSearch.php && php -l backend/controllers/ClientController.php
+sed -n '1,220p' common/models/ParentActiveRecord.php && sed -n '1,120p' common/models/query/ParentActiveQuery.php && sed -n '1,120p' common/models/query/ClientQuery.php && sed -n '1,130p' common/models/Client.php
+docker compose exec frontend php -r 'require "/app/vendor/autoload.php"; require "/app/vendor/yiisoft/yii2/Yii.php"; require "/app/common/config/bootstrap.php"; require "/app/console/config/bootstrap.php"; $config=yii\helpers\ArrayHelper::merge(require "/app/common/config/main.php", require "/app/common/config/main-local.php", require "/app/console/config/main.php", require "/app/console/config/main-local.php"); new yii\console\Application($config); $tx=Yii::$app->db->beginTransaction(); $m=new common\models\Client(); $m->name=" Parent Test "; $m->phone="+70000000002"; $m->save(); $id=$m->id; $activeBefore=common\models\Client::findActive($id) !== null; $timestamps=(bool)($m->created_at && $m->updated_at); $m->softDelete(); $activeAfter=common\models\Client::findActive($id) === null; echo $activeBefore && $activeAfter && $timestamps && $m->name === "Parent Test" ? "parent-model-ok\n" : "parent-model-fail\n"; $tx->rollBack();'
+docker compose exec backend curl -sS -L http://127.0.0.1/client/index | grep -Eo '<h1>[^<]+|Добавить клиента|Имя|Телефон|Заметка|Создан' | head -n 20
+git status --short
+rg -n "ParentActiveRecord|ParentActiveQuery|extends Parent|function active|softDelete|TimestampBehavior" common/models backend/models/ClientSearch.php backend/controllers/ClientController.php
+
+parent controller
+php -l backend/controllers/ParentController.php && php -l backend/controllers/ClientController.php
+sed -n '1,180p' backend/controllers/ParentController.php && sed -n '1,180p' backend/controllers/ClientController.php
+docker compose exec backend curl -sS -I http://127.0.0.1/client/index | head -n 10
+git status --short
+rg -n "class ParentController|extends ParentController|AccessControl|VerbFilter|function behaviors" backend/controllers
+
+smoke
+find . -maxdepth 3 -type d -name scripts -o -name bin -o -name tests
+sed -n '1,220p' composer.json
+ls -la
+chmod +x scripts/smoke.sh
+sed -n '1,260p' scripts/smoke.sh && php -l scripts/smoke.sh
+composer smoke
+git status --short
+git diff -- composer.json scripts/smoke.sh | sed -n '1,260p'

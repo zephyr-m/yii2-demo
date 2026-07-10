@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace common\models;
 
+use common\models\query\ClientQuery;
 use Yii;
 
 /**
@@ -20,26 +23,30 @@ use Yii;
  * @property Lead[] $leads
  * @property Order[] $orders
  */
-class Client extends \yii\db\ActiveRecord
+class Client extends ParentActiveRecord
 {
-
-
     /**
      * {@inheritdoc}
      */
-    public static function tableName()
+    public static function tableName(): string
     {
-        return 'client';
+        return '{{%client}}';
+    }
+
+    public static function find(): ClientQuery
+    {
+        return new ClientQuery(static::class);
     }
 
     /**
      * {@inheritdoc}
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['note', 'deleted_at'], 'default', 'value' => null],
-            [['name', 'phone', 'created_at', 'updated_at'], 'required'],
+            [['name', 'phone'], 'required'],
+            [['name', 'phone'], 'trim'],
             [['note'], 'string'],
             [['created_at', 'updated_at', 'deleted_at'], 'integer'],
             [['name', 'phone'], 'string', 'max' => 255],
@@ -50,17 +57,25 @@ class Client extends \yii\db\ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
-            'id' => 'ID',
-            'name' => 'Name',
-            'phone' => 'Phone',
-            'note' => 'Note',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
-            'deleted_at' => 'Deleted At',
+            'id' => Yii::t('app', 'ID'),
+            'name' => Yii::t('app', 'Name'),
+            'phone' => Yii::t('app', 'Phone'),
+            'note' => Yii::t('app', 'Note'),
+            'created_at' => Yii::t('app', 'Created At'),
+            'updated_at' => Yii::t('app', 'Updated At'),
+            'deleted_at' => Yii::t('app', 'Deleted At'),
         ];
+    }
+
+    public static function findActive(int $id): self|null
+    {
+        return self::find()
+            ->active()
+            ->andWhere([self::tableName() . '.id' => $id])
+            ->one();
     }
 
     /**
@@ -68,7 +83,7 @@ class Client extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getClientLeads()
+    public function getClientLeads(): \yii\db\ActiveQuery
     {
         return $this->hasMany(ClientLead::class, ['client_id' => 'id']);
     }
@@ -78,7 +93,7 @@ class Client extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getClientUsers()
+    public function getClientUsers(): \yii\db\ActiveQuery
     {
         return $this->hasMany(ClientUser::class, ['client_id' => 'id']);
     }
@@ -88,7 +103,7 @@ class Client extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getLeads()
+    public function getLeads(): \yii\db\ActiveQuery
     {
         return $this->hasMany(Lead::class, ['id' => 'lead_id'])->viaTable('client_lead', ['client_id' => 'id']);
     }
@@ -98,9 +113,8 @@ class Client extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getOrders()
+    public function getOrders(): \yii\db\ActiveQuery
     {
         return $this->hasMany(Order::class, ['client_id' => 'id']);
     }
-
 }

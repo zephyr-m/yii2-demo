@@ -3,6 +3,7 @@
 namespace common\models;
 
 use Yii;
+use yii\behaviors\TimestampBehavior;
 
 /**
  * This is the model class for table "comment".
@@ -25,6 +26,16 @@ class Comment extends \yii\db\ActiveRecord
     /**
      * {@inheritdoc}
      */
+    public function behaviors()
+    {
+        return [
+            TimestampBehavior::class,
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
     public static function tableName()
     {
         return 'comment';
@@ -38,7 +49,7 @@ class Comment extends \yii\db\ActiveRecord
         return [
             [['lead_id', 'order_id', 'deleted_at'], 'default', 'value' => null],
             [['lead_id', 'order_id', 'created_at', 'updated_at', 'deleted_at'], 'integer'],
-            [['text', 'created_at', 'updated_at'], 'required'],
+            [['text'], 'required'],
             [['text'], 'string'],
             [['lead_id'], 'exist', 'skipOnError' => true, 'targetClass' => Lead::class, 'targetAttribute' => ['lead_id' => 'id']],
             [['order_id'], 'exist', 'skipOnError' => true, 'targetClass' => Order::class, 'targetAttribute' => ['order_id' => 'id']],

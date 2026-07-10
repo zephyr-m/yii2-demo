@@ -18,26 +18,6 @@ $items = [
         'url' => ['/site/about'],
     ],
     [
-        'label' => 'Клиенты',
-        'url' => ['/client/index'],
-    ],
-    [
-        'label' => 'Лиды',
-        'url' => ['/lead/index'],
-    ],
-    [
-        'label' => 'Заказы',
-        'url' => ['/order/index'],
-    ],
-    [
-        'label' => 'Комментарии',
-        'url' => ['/comment/index'],
-    ],
-    [
-        'label' => 'Аккаунты клиентов',
-        'url' => ['/client-user/index'],
-    ],
-    [
         'label' => 'Регистрация',
         'url' => ['/site/signup'],
         'visible' => Yii::$app->user->isGuest,
